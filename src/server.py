@@ -26,7 +26,16 @@ def handle_client(client_socket: socket.socket, client_address):
                     continue
 
                 print(f"Prijato: {line}")
-                client_socket.sendall("OK\n".encode("utf-8"))
+                cmd = line.strip()
+                cmd_upper = cmd.upper()
+
+                if cmd_upper == "BC":
+                    response = f"BC {HOST}\n"
+                else:
+                    response = "ER Neznamy prikaz\n"
+
+                client_socket.sendall(response.encode("utf-8"))
+
 
     except socket.timeout:
         client_socket.sendall("ER Client timeout\n".encode("utf-8"))
