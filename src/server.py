@@ -1,6 +1,5 @@
 import socket
-
-import socket
+from protocol import handle_command
 
 def handle_client(client_socket: socket.socket, client_address):
     print(f"Připojen klient: {client_address}")
@@ -26,15 +25,11 @@ def handle_client(client_socket: socket.socket, client_address):
                     continue
 
                 print(f"Prijato: {line}")
-                cmd = line.strip()
-                cmd_upper = cmd.upper()
 
-                if cmd_upper == "BC":
-                    response = f"BC {HOST}\n"
-                else:
-                    response = "ER Neznamy prikaz\n"
+                response = handle_command(line, HOST)
+                if response:
+                    client_socket.sendall(response.encode("utf-8"))
 
-                client_socket.sendall(response.encode("utf-8"))
 
 
     except socket.timeout:
