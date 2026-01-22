@@ -11,3 +11,11 @@ class BankService:
                 self._accounts[acc] = 0
                 return acc
         raise RuntimeError("Nelze vytvorit novy ucet")
+
+    def account_exists(self, account: int) -> bool:
+        return account in self._accounts
+
+    def get_balance(self, account: int) -> int:
+        if account not in self._accounts:
+            raise ValueError("Ucet neexistuje")
+        return self._accounts[account]

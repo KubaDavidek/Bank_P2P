@@ -12,4 +12,36 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
         acc = bank_service.create_account()
         return f"AC {acc}/{bank_ip}\n"
 
+    if cmd_upper == "AB":
+        parts = cmd.split()
+        if len(parts) != 2:
+            return "ER Spatny format prikazu AB\n"
+
+        try:
+            account, ip = parse_account_ip(parts[1])
+        except ValueError as e:
+            return f"ER {e}\n"
+
+
+        if ip != bank_ip:
+            return "ER Cizi banka (proxy bude doplnena pozdeji)\n"
+
+        try:
+            bal = bank_service.get_balance(account)
+            return f"AB {bal}\n"
+        except ValueError:
+            return "ER Ucet neexistuje\n"
+
     return "ER Neznamy prikaz\n"
+
+def parse_account_ip(token: str):
+    if "/" not in token:
+        raise ValueError("Spatny format uctu")
+    acc_str, ip = token.split("/", 1)
+    if not acc_str.isdigit():
+        raise ValueError("Spatny format uctu")
+    acc = int(acc_str)
+    if acc < 10000 or acc > 99999:
+        raise ValueError("Cislo uctu mimo rozsah")
+    return acc, ip
+
