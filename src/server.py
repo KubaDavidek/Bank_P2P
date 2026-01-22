@@ -1,5 +1,7 @@
 import socket
 from protocol import handle_command
+from bank_service import BankService
+
 
 def get_local_ip() -> str:
 
@@ -13,7 +15,7 @@ def get_local_ip() -> str:
         s.close()
 
 
-def handle_client(client_socket: socket.socket, client_address, bank_ip: str):
+def handle_client(client_socket: socket.socket, client_address, bank_ip: str, bank_service):
     print(f"Připojen klient: {client_address}")
     client_socket.settimeout(60)
 
@@ -38,7 +40,8 @@ def handle_client(client_socket: socket.socket, client_address, bank_ip: str):
 
                 print(f"Prijato: {line}")
 
-                response = handle_command(line, bank_ip)
+                response = handle_command(line, bank_ip, bank_service)
+
                 if response:
                     client_socket.sendall(response.encode("utf-8"))
 
@@ -55,18 +58,18 @@ def handle_client(client_socket: socket.socket, client_address, bank_ip: str):
         client_socket.close()
         print(f"Odpojen klient: {client_address}")
 
-def start_server(host: str, port: int):
+def start_server(host: str, port: int, bank_ip: str, bank_service):
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
     server_socket.bind((host, port))
     server_socket.listen()
 
-    print(f"Server běží na {host}:{port}")
+    print(f"Server běží na {host}:{port} (bank ip: {bank_ip})")
 
     while True:
         client_socket, client_address = server_socket.accept()
-        handle_client(client_socket, client_address, BANK_IP)
+        handle_client(client_socket, client_address, bank_ip, bank_service)
 
 
 
@@ -74,5 +77,8 @@ def start_server(host: str, port: int):
 if __name__ == "__main__":
     HOST = "0.0.0.0"
     PORT = 65530
+
     BANK_IP = get_local_ip()
-    start_server(HOST, PORT)
+    BANK_SERVICE = BankService()
+
+    start_server(HOST, PORT, BANK_IP, BANK_SERVICE)
