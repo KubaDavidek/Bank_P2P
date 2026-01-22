@@ -3,17 +3,20 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
     if cmd == "":
         return ""
 
+    parts = cmd.split()
+    code = parts[0].upper()
+
+
     cmd_upper = cmd.upper()
 
-    if cmd_upper == "BC":
+    if code == "BC":
         return f"BC {bank_ip}\n"
 
-    if cmd_upper == "AC":
+    if code == "AC":
         acc = bank_service.create_account()
         return f"AC {acc}/{bank_ip}\n"
 
-    if cmd_upper == "AB":
-        parts = cmd.split()
+    if code == "AB":
         if len(parts) != 2:
             return "ER Spatny format prikazu AB\n"
 
@@ -21,7 +24,6 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
             account, ip = parse_account_ip(parts[1])
         except ValueError as e:
             return f"ER {e}\n"
-
 
         if ip != bank_ip:
             return "ER Cizi banka (proxy bude doplnena pozdeji)\n"
@@ -33,6 +35,7 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
             return "ER Ucet neexistuje\n"
 
     return "ER Neznamy prikaz\n"
+
 
 def parse_account_ip(token: str):
     if "/" not in token:
