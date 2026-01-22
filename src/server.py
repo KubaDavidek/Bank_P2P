@@ -1,7 +1,19 @@
 import socket
 from protocol import handle_command
 
-def handle_client(client_socket: socket.socket, client_address):
+def get_local_ip() -> str:
+
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        return s.getsockname()[0]
+    except Exception:
+        return "127.0.0.1"
+    finally:
+        s.close()
+
+
+def handle_client(client_socket: socket.socket, client_address, bank_ip: str):
     print(f"Připojen klient: {client_address}")
     client_socket.settimeout(60)
 
@@ -26,7 +38,7 @@ def handle_client(client_socket: socket.socket, client_address):
 
                 print(f"Prijato: {line}")
 
-                response = handle_command(line, HOST)
+                response = handle_command(line, bank_ip)
                 if response:
                     client_socket.sendall(response.encode("utf-8"))
 
@@ -54,12 +66,13 @@ def start_server(host: str, port: int):
 
     while True:
         client_socket, client_address = server_socket.accept()
-        handle_client(client_socket, client_address)
+        handle_client(client_socket, client_address, BANK_IP)
+
 
 
 
 if __name__ == "__main__":
     HOST = "0.0.0.0"
     PORT = 65530
-
+    BANK_IP = get_local_ip()
     start_server(HOST, PORT)
