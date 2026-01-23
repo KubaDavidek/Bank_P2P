@@ -80,6 +80,24 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
         except ValueError as e:
             return f"ER {e}\n"
 
+    if code == "AR":
+        if len(parts) != 2:
+            return "ER Spatny format prikazu AR\n"
+
+        try:
+            account, ip = parse_account_ip(parts[1])
+        except ValueError as e:
+            return f"ER {e}\n"
+
+        if ip != bank_ip:
+            return "ER Cizi banka (proxy bude doplnena pozdeji)\n"
+
+        try:
+            bank_service.remove_account(account)
+            return "AR\n"
+        except ValueError as e:
+            return f"ER {e}\n"
+
     return "ER Neznamy prikaz\n"
 
 

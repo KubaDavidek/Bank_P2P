@@ -36,3 +36,11 @@ class BankService:
             raise ValueError("Neni dostatek financnich prostredku")
         self._accounts[account] -= amount
 
+    def remove_account(self, account: int) -> None:
+        if account not in self._accounts:
+            raise ValueError("Ucet neexistuje")
+        if self._accounts[account] != 0:
+            raise ValueError("Nelze smazat bankovni ucet na kterem jsou finance")
+        del self._accounts[account]
+
+
