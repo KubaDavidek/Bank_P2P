@@ -58,6 +58,28 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
         except ValueError as e:
             return f"ER {e}\n"
 
+    if code == "AW":
+        if len(parts) != 3:
+            return "ER Spatny format prikazu AW\n"
+
+        try:
+            account, ip = parse_account_ip(parts[1])
+        except ValueError as e:
+            return f"ER {e}\n"
+
+        if not parts[2].isdigit():
+            return "ER Spatny format castky\n"
+        amount = int(parts[2])
+
+        if ip != bank_ip:
+            return "ER Cizi banka (proxy bude doplnena pozdeji)\n"
+
+        try:
+            bank_service.withdraw(account, amount)
+            return "AW\n"
+        except ValueError as e:
+            return f"ER {e}\n"
+
     return "ER Neznamy prikaz\n"
 
 

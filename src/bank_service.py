@@ -26,3 +26,13 @@ class BankService:
         if account not in self._accounts:
             raise ValueError("Ucet neexistuje")
         self._accounts[account] += amount
+
+    def withdraw(self, account: int, amount: int) -> None:
+        if amount < 0:
+            raise ValueError("Castka musi byt nezaporna")
+        if account not in self._accounts:
+            raise ValueError("Ucet neexistuje")
+        if self._accounts[account] < amount:
+            raise ValueError("Neni dostatek financnich prostredku")
+        self._accounts[account] -= amount
+
