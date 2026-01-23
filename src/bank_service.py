@@ -19,3 +19,10 @@ class BankService:
         if account not in self._accounts:
             raise ValueError("Ucet neexistuje")
         return self._accounts[account]
+
+    def deposit(self, account: int, amount: int) -> None:
+        if amount < 0:
+            raise ValueError("Castka musi byt nezaporna")
+        if account not in self._accounts:
+            raise ValueError("Ucet neexistuje")
+        self._accounts[account] += amount
