@@ -98,6 +98,18 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
         except ValueError as e:
             return f"ER {e}\n"
 
+    if code == "BA":
+        if len(parts) != 1:
+            return "ER Spatny format prikazu BA\n"
+        total = bank_service.total_amount()
+        return f"BA {total}\n"
+
+    if code == "BN":
+        if len(parts) != 1:
+            return "ER Spatny format prikazu BN\n"
+        count = bank_service.number_of_clients()
+        return f"BN {count}\n"
+
     return "ER Neznamy prikaz\n"
 
 

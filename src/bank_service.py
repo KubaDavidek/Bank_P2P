@@ -43,4 +43,11 @@ class BankService:
             raise ValueError("Nelze smazat bankovni ucet na kterem jsou finance")
         del self._accounts[account]
 
+    def total_amount(self) -> int:
+        return sum(self._accounts.values())
+
+    def number_of_clients(self) -> int:
+        return len(self._accounts)
+
+
 
