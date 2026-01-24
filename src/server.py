@@ -1,6 +1,8 @@
 import socket
 from protocol import handle_command
 from bank_service import BankService
+from storage import JsonStorage
+from bank_service import BankService
 
 
 def get_local_ip() -> str:
@@ -79,6 +81,9 @@ if __name__ == "__main__":
     PORT = 65530
 
     BANK_IP = get_local_ip()
-    BANK_SERVICE = BankService()
+
+    storage = JsonStorage("data/accounts.json")
+    BANK_SERVICE = BankService(storage)
 
     start_server(HOST, PORT, BANK_IP, BANK_SERVICE)
+
