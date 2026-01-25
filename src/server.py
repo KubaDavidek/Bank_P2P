@@ -1,8 +1,8 @@
 import socket
 from protocol import handle_command
-from bank_service import BankService
 from storage import JsonStorage
 from bank_service import BankService
+
 
 
 def get_local_ip() -> str:
@@ -24,7 +24,7 @@ def handle_client(client_socket: socket.socket, client_address, bank_ip: str, ba
     buffer = ""
 
     try:
-        client_socket.sendall("Vitej\n".encode("utf-8"))
+
 
         while True:
             data = client_socket.recv(1024)

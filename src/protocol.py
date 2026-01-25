@@ -1,3 +1,8 @@
+from proxy import forward_command
+
+DEFAULT_PEER_PORT = 65530
+
+
 def handle_command(line: str, bank_ip: str, bank_service) -> str:
     cmd = line.strip()
     if cmd == "":
@@ -6,8 +11,6 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
     parts = cmd.split()
     code = parts[0].upper()
 
-
-    cmd_upper = cmd.upper()
 
     if code == "BC":
         return f"BC {bank_ip}\n"
@@ -26,7 +29,10 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
             return f"ER {e}\n"
 
         if ip != bank_ip:
-            return "ER Cizi banka (proxy bude doplnena pozdeji)\n"
+            try:
+                return forward_command(ip, DEFAULT_PEER_PORT, cmd)
+            except Exception:
+                return "ER Proxy chyba (timeout nebo nelze pripojit)\n"
 
         try:
             bal = bank_service.get_balance(account)
@@ -48,9 +54,11 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
             return "ER Spatny format castky\n"
         amount = int(parts[2])
 
-
         if ip != bank_ip:
-            return "ER Cizi banka (proxy bude doplnena pozdeji)\n"
+            try:
+                return forward_command(ip, DEFAULT_PEER_PORT, cmd)
+            except Exception:
+                return "ER Proxy chyba (timeout nebo nelze pripojit)\n"
 
         try:
             bank_service.deposit(account, amount)
@@ -72,7 +80,10 @@ def handle_command(line: str, bank_ip: str, bank_service) -> str:
         amount = int(parts[2])
 
         if ip != bank_ip:
-            return "ER Cizi banka (proxy bude doplnena pozdeji)\n"
+            try:
+                return forward_command(ip, DEFAULT_PEER_PORT, cmd)
+            except Exception:
+                return "ER Proxy chyba (timeout nebo nelze pripojit)\n"
 
         try:
             bank_service.withdraw(account, amount)
