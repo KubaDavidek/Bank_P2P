@@ -104,7 +104,7 @@ def start_server(host: str, port: int, bank_ip: str, bank_service, logger, runni
 
 if __name__ == "__main__":
     HOST = "0.0.0.0"
-    PORT = 655
+    PORT = 65530
 
     BANK_IP = get_local_ip()
     logger = setup_logger()
