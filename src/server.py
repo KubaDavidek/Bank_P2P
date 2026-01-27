@@ -61,6 +61,7 @@ def handle_client(client_socket, client_address, bank_ip, bank_service, logger, 
             pass
         logger.info(f"CLIENT DISCONNECT | {client_address}")
 
+
 def start_server(host: str, port: int, bank_ip: str, bank_service, logger, running_event: threading.Event):
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -70,6 +71,8 @@ def start_server(host: str, port: int, bank_ip: str, bank_service, logger, runni
 
     logger.info(f"SERVER START | host={host} port={port} bank_ip={bank_ip}")
 
+    client_threads: list[threading.Thread] = []
+
     try:
         while running_event.is_set():
             try:
@@ -78,20 +81,30 @@ def start_server(host: str, port: int, bank_ip: str, bank_service, logger, runni
                 continue
 
             logger.info(f"ACCEPT | {client_address}")
-            handle_client(client_socket, client_address, bank_ip, bank_service, logger, running_event)
 
+            t = threading.Thread(
+                target=handle_client,
+                args=(client_socket, client_address, bank_ip, bank_service, logger, running_event),
+                daemon=True
+            )
+            t.start()
+            client_threads.append(t)
 
     finally:
         try:
             server_socket.close()
         except Exception:
             pass
+
+        for t in client_threads:
+            t.join(timeout=0.2)
+
         logger.info("SERVER STOPPED")
 
 
 if __name__ == "__main__":
     HOST = "0.0.0.0"
-    PORT = 65530
+    PORT = 655
 
     BANK_IP = get_local_ip()
     logger = setup_logger()
